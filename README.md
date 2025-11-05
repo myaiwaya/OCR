@@ -155,22 +155,76 @@ python batch_ocr_ppt.py images -o document.pptx -t "文档扫描结果"
 - `document.json` - 详细结果
 - `ocr_ppt_20250101_120000.log` - 日志文件
 
+## 测试
+
+项目包含单图OCR测试，用于验证OCR功能的正确性。
+
+### 运行测试
+
+**使用 Mock 数据测试（无需 API Token）**：
+
+```bash
+python test_single_image.py
+```
+
+**使用真实 API 测试**：
+
+```bash
+# 设置环境变量
+export GITEE_AI_TOKEN="your_actual_token_here"
+
+# 运行测试
+python test_single_image.py
+```
+
+或者一行命令：
+
+```bash
+GITEE_AI_TOKEN="your_token" python test_single_image.py
+```
+
+### 测试说明
+
+测试文件 `test_single_image.py` 包含两类测试：
+
+1. **Mock 测试**（默认）
+   - 使用模拟 API 响应进行测试
+   - 不需要网络连接和真实 API Token
+   - 测试基本功能和错误处理逻辑
+
+2. **真实 API 测试**（可选）
+   - 需要设置有效的 `GITEE_AI_TOKEN` 环境变量
+   - 测试真实的 API 调用和响应处理
+   - 如果未设置 Token，该测试会被自动跳过
+
+### 测试覆盖
+
+- ✅ 单张图片 OCR 处理成功
+- ✅ 文件不存在的错误处理
+- ✅ OCR 任务失败的处理
+- ✅ API 查询方法测试
+- ✅ 真实 API 集成测试（可选）
+
 ## 代码结构
 
 ```
-batch_ocr_ppt.py
-├── OCRProcessor         # OCR 处理器类
-│   ├── query()          # 提交 OCR 任务
-│   ├── poll_task()      # 轮询任务状态
-│   └── process_image()  # 处理单张图片
-├── PPTGenerator         # PPT 生成器类
-│   ├── add_title_slide()    # 添加标题页
-│   ├── add_content_slide()  # 添加内容页
-│   └── save()              # 保存 PPT
-└── BatchOCRPPT          # 主处理类
-    ├── get_image_files()        # 获取图片列表
-    ├── extract_text_from_result() # 提取文字
-    └── process_folder()         # 处理文件夹
+OCR/
+├── batch_ocr_ppt.py     # 主程序
+│   ├── OCRProcessor         # OCR 处理器类
+│   │   ├── query()          # 提交 OCR 任务
+│   │   ├── poll_task()      # 轮询任务状态
+│   │   └── process_image()  # 处理单张图片
+│   ├── PPTGenerator         # PPT 生成器类
+│   │   ├── add_title_slide()    # 添加标题页
+│   │   ├── add_content_slide()  # 添加内容页
+│   │   └── save()              # 保存 PPT
+│   └── BatchOCRPPT          # 主处理类
+│       ├── get_image_files()        # 获取图片列表
+│       ├── extract_text_from_result() # 提取文字
+│       └── process_folder()         # 处理文件夹
+├── test_single_image.py # 单图OCR测试
+├── example.py           # 使用示例
+└── requirements.txt     # 依赖包列表
 ```
 
 ## 注意事项
