@@ -34,8 +34,15 @@ ENV/
 
 # Output files
 *.pptx
-*.json
 *.log
+
+# Generated output files (cleaned results, etc.)
+*_cleaned.txt
+*_cleaned.json
+*_raw.json
+enterprise_audit*.json
+enterprise_audit*.txt
+ocr_result*.json
 
 # Test images (optional, comment out if you want to track them)
 # images/

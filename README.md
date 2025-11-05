@@ -1,15 +1,30 @@
 # 批量 OCR 图片识别与 PPT 生成工具
 
-这是一个使用 Gitee AI OCR API 批量识别图片中的文字，并自动生成 PowerPoint 演示文稿的 Python 工具。
+这是一个使用 Gitee AI OCR API 批量识别图片中的文字，并自动生成 PowerPoint 演示文稿的 Python 工具集。
+
+## 工具集包含
+
+### 1. 批量OCR工具 (`batch_ocr_ppt.py`)
+- 批量识别图片文字
+- 自动生成包含原图的PPT
+- 适合初次OCR识别
+
+### 2. OCR结果清理工具 (`clean_ocr_results.py`)
+- 清理OCR识别结果
+- 移除HTML标签和多余格式
+- 生成格式优美的纯文本PPT
+- 适合二次处理和优化
 
 ## 功能特点
 
 - ✨ 批量处理文件夹中的所有图片
 - 🔍 使用 PaddleOCR-VL 模型进行高精度 OCR 识别
 - 📊 自动生成包含图片和识别文字的 PPT
+- 🧹 智能文本清理和格式化
 - 📝 支持详细日志记录和结果保存
 - 🔄 智能任务轮询和错误处理
 - 🎨 美观的 PPT 布局（16:9 比例）
+- 📄 多格式输出（PPT、TXT、JSON）
 
 ## 支持的图片格式
 
@@ -132,7 +147,39 @@ python batch_ocr_ppt.py /path/to/images -o result.pptx -t "项目文档识别" -
 - 错误信息
 - 执行时间
 
+## 使用场景
+
+### 场景1：初次OCR识别
+使用 `batch_ocr_ppt.py` 批量识别图片：
+
+```bash
+python batch_ocr_ppt.py images/ -o raw_result.pptx -t "文档扫描"
+```
+
+### 场景2：清理OCR结果
+使用 `clean_ocr_results.py` 清理已有的OCR结果：
+
+```bash
+python clean_ocr_results.py raw_result.json -o cleaned.pptx -t "清理后的文档"
+```
+
+### 场景3：完整工作流
+
+```bash
+# 步骤1：批量OCR识别
+python batch_ocr_ppt.py images/ -o document.pptx
+
+# 步骤2：清理结果（使用步骤1生成的JSON文件）
+python clean_ocr_results.py document.json -o document_cleaned.pptx
+
+# 现在你有两个版本的PPT：
+# - document.pptx: 包含原图和OCR结果
+# - document_cleaned.pptx: 清理后的纯文本版本
+```
+
 ## 示例
+
+### 示例1：批量OCR识别
 
 假设你有一个 `images` 文件夹，包含以下图片：
 
@@ -151,12 +198,26 @@ python batch_ocr_ppt.py images -o document.pptx -t "文档扫描结果"
 ```
 
 输出：
-- `document.pptx` - PPT 文件
-- `document.json` - 详细结果
+- `document.pptx` - PPT 文件（包含原图）
+- `document.json` - 详细OCR结果
 - `ocr_ppt_20250101_120000.log` - 日志文件
+
+### 示例2：清理OCR结果
+
+如果你已经有OCR识别结果的JSON文件：
+
+```bash
+python clean_ocr_results.py document.json -o clean.pptx -t "清理后的文档"
+```
+
+输出：
+- `clean.pptx` - 格式化的PPT文件
+- `clean_cleaned.txt` - 纯文本文件
+- `clean_cleaned.json` - 清理后的JSON数据
 
 ## 代码结构
 
+### batch_ocr_ppt.py（批量OCR工具）
 ```
 batch_ocr_ppt.py
 ├── OCRProcessor         # OCR 处理器类
@@ -171,6 +232,24 @@ batch_ocr_ppt.py
     ├── get_image_files()        # 获取图片列表
     ├── extract_text_from_result() # 提取文字
     └── process_folder()         # 处理文件夹
+```
+
+### clean_ocr_results.py（结果清理工具）
+```
+clean_ocr_results.py
+├── HTMLTextExtractor    # HTML文本提取器
+│   └── get_text()       # 提取纯文本
+├── OCRResultCleaner     # 结果清理器
+│   ├── extract_text_from_segment()  # 从segment提取文本
+│   └── clean_ocr_result()           # 清理单条结果
+├── CleanedPPTGenerator  # 清理版PPT生成器
+│   ├── add_title_slide()    # 添加标题页
+│   ├── add_content_slide()  # 添加内容页
+│   └── save()              # 保存 PPT
+└── OCRResultProcessor   # 结果处理器
+    ├── process_json_file()  # 处理JSON文件
+    ├── process_json_data()  # 处理JSON数据
+    └── _save_cleaned_text() # 保存清理文本
 ```
 
 ## 注意事项
