@@ -34,8 +34,13 @@ ENV/
 
 # Output files
 *.pptx
-*.json
 *.log
+
+# Keep important config files, ignore generated JSON results
+*_cleaned.json
+*_raw.json
+enterprise_audit*.json
+ocr_result*.json
 
 # Test images (optional, comment out if you want to track them)
 # images/
