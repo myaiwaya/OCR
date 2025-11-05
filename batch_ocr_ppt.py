@@ -18,6 +18,38 @@ from pptx.enum.text import PP_ALIGN
 import logging
 from datetime import datetime
 
+# ============================================================================
+# 配置区域 - 请在此处修改所有配置项
+# ============================================================================
+
+# API 配置
+API_TOKEN = "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"  # 请替换为你的实际 API Token
+API_URL = "https://ai.gitee.com/v1/async/documents/parse"
+
+# 输入输出配置
+IMAGE_FOLDER = "./images"  # 图片文件夹路径
+OUTPUT_PPT = None  # 输出PPT文件名，None表示自动生成（格式：ocr_result_YYYYMMDD_HHMMSS.pptx）
+PPT_TITLE = "OCR 识别结果"  # PPT标题
+SAVE_JSON_RESULTS = True  # 是否保存JSON结果文件
+
+# OCR 模型配置
+OCR_MODEL = "PaddleOCR-VL"  # OCR模型名称
+INCLUDE_IMAGE = True  # 是否在OCR结果中包含图片
+INCLUDE_IMAGE_BASE64 = False  # 是否包含base64编码的图片
+OUTPUT_FORMAT = "md"  # 输出格式（md/txt/json）
+
+# 任务轮询配置
+TASK_TIMEOUT = 1800  # 任务超时时间（秒）
+RETRY_INTERVAL = 10  # 重试间隔（秒）
+REQUEST_DELAY = 2  # 请求之间的延迟（秒），避免请求过快
+
+# 支持的图片格式
+SUPPORTED_IMAGE_FORMATS = {'.jpg', '.jpeg', '.png', '.bmp', '.gif', '.tiff', '.webp'}
+
+# ============================================================================
+# 配置区域结束
+# ============================================================================
+
 # 配置日志
 logging.basicConfig(
     level=logging.INFO,
@@ -29,19 +61,12 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-# API 配置
-API_URL = "https://ai.gitee.com/v1/async/documents/parse"
-API_TOKEN = "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"  # 请替换为你的实际 API Token
-
-# 支持的图片格式
-SUPPORTED_IMAGE_FORMATS = {'.jpg', '.jpeg', '.png', '.bmp', '.gif', '.tiff', '.webp'}
-
 
 class OCRProcessor:
     """OCR 处理器类"""
 
-    def __init__(self, api_token: str, api_url: str = API_URL):
-        self.api_url = api_url
+    def __init__(self, api_token: str, api_url: str = None):
+        self.api_url = api_url or API_URL
         self.headers = {
             "Authorization": f"Bearer {api_token}"
         }
@@ -446,32 +471,29 @@ class BatchOCRPPT:
 
 def main():
     """主函数"""
-    import argparse
-
-    parser = argparse.ArgumentParser(description='批量OCR图片识别并生成PPT')
-    parser.add_argument('folder', help='图片文件夹路径')
-    parser.add_argument('-o', '--output', help='输出PPT文件名', default=None)
-    parser.add_argument('-t', '--title', help='PPT标题', default='OCR 识别结果')
-    parser.add_argument('--token', help='API Token', default=API_TOKEN)
-    parser.add_argument('--no-save-json', action='store_true', help='不保存JSON结果文件')
-
-    args = parser.parse_args()
-
     # 检查 API Token
-    if args.token == "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX":
+    if API_TOKEN == "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX":
         logger.error("请设置正确的 API Token!")
-        logger.error("你可以通过以下方式设置:")
-        logger.error("1. 修改脚本中的 API_TOKEN 变量")
-        logger.error("2. 使用 --token 参数")
+        logger.error("请在文件顶部的配置区域中修改 API_TOKEN 变量")
         return
 
+    logger.info("="*60)
+    logger.info("批量 OCR 图片识别并生成 PPT")
+    logger.info("="*60)
+    logger.info(f"配置信息:")
+    logger.info(f"  - 图片文件夹: {IMAGE_FOLDER}")
+    logger.info(f"  - 输出PPT文件: {OUTPUT_PPT or '自动生成'}")
+    logger.info(f"  - PPT标题: {PPT_TITLE}")
+    logger.info(f"  - 保存JSON结果: {SAVE_JSON_RESULTS}")
+    logger.info("="*60)
+
     # 创建处理器并执行
-    processor = BatchOCRPPT(args.token)
+    processor = BatchOCRPPT(API_TOKEN)
     processor.process_folder(
-        folder_path=args.folder,
-        output_ppt=args.output,
-        ppt_title=args.title,
-        save_results=not args.no_save_json
+        folder_path=IMAGE_FOLDER,
+        output_ppt=OUTPUT_PPT,
+        ppt_title=PPT_TITLE,
+        save_results=SAVE_JSON_RESULTS
     )
 
 
